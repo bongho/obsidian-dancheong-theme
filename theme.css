@@ -1,0 +1,240 @@
+/* =============================================================
+   Dancheong — an Obsidian theme
+   Palette drawn from dancheong (단청), the pigments of Korean
+   palace painting. MIT License, (c) 2026 BongHo Lee.
+
+   Layout of this file (edit in this order, see AGENTS.md):
+     1. TOKENS    — the only place colors are defined
+     2. MAPPING   — tokens -> Obsidian variables
+     3. OPTIONS   — Style Settings toggles
+     4. FEATURES  — headings, band, Bases, Multi-Group
+   ============================================================= */
+
+/* @settings
+name: Dancheong
+id: dancheong
+settings:
+  - id: dc-heading-colors
+    title: Colors
+    type: heading
+    level: 1
+    collapsed: false
+  - id: dc-accent
+    title: Accent pigment
+    description: Drives buttons, links, selection and the active line.
+    type: class-select
+    allowEmpty: false
+    default: dc-accent-juhong
+    options:
+      - label: Juhong (vermilion)
+        value: dc-accent-juhong
+      - label: Noerok (verdigris green)
+        value: dc-accent-noerok
+      - label: Samcheong (indigo blue)
+        value: dc-accent-samcheong
+      - label: Follow Obsidian accent setting
+        value: dc-accent-app
+  - id: dc-plain-headings
+    title: Plain headings
+    description: Turn off the five-pigment heading colors.
+    type: class-toggle
+    default: false
+  - id: dc-no-band
+    title: Hide dancheong band
+    description: Remove the five-color stripe under the note title.
+    type: class-toggle
+    default: false
+  - id: dc-heading-bases
+    title: Bases
+    type: heading
+    level: 1
+    collapsed: false
+  - id: dc-bases-plain
+    title: Plain Bases
+    description: Use Obsidian's default Bases styling instead of Dancheong's.
+    type: class-toggle
+    default: false
+  - id: dc-bases-zebra
+    title: Striped table rows
+    type: class-toggle
+    default: false
+*/
+
+/* -------------------------------------------------------------
+   1. TOKENS
+   Each pigment is an "R, G, B" triplet so it can feed both
+   rgb() and Obsidian's *-rgb variables from one value.
+   Body text pairs are checked by scripts/check-contrast.py
+   (WCAG AA 4.5:1 against --dc-paper and --dc-paper-2).
+   ------------------------------------------------------------- */
+.theme-light {
+  --dc-paper: 247, 242, 232;      /* hanji paper, main background */
+  --dc-paper-2: 239, 232, 218;    /* sidebars, code, cards */
+  --dc-paper-3: 226, 216, 198;    /* borders, hover */
+  --dc-ink: 43, 39, 36;           /* meok ink, body text */
+  --dc-ink-muted: 107, 98, 90;
+  --dc-ink-faint: 150, 140, 128;  /* placeholders only, not body text */
+
+  --dc-juhong: 196, 32, 25;       /* vermilion red */
+  --dc-seokganju: 139, 58, 43;    /* red-brown pillar ochre */
+  --dc-hwang: 127, 92, 14;        /* yellow (darkened for contrast) */
+  --dc-noerok: 47, 107, 82;       /* verdigris green */
+  --dc-cheongrok: 34, 112, 111;   /* blue-green */
+  --dc-samcheong: 43, 86, 135;    /* indigo blue */
+  --dc-jaju: 123, 58, 110;        /* purple */
+  --dc-yeonji: 180, 60, 106;      /* rouge pink */
+}
+
+.theme-dark {
+  --dc-paper: 29, 27, 26;         /* meok black */
+  --dc-paper-2: 38, 35, 33;
+  --dc-paper-3: 56, 51, 47;
+  --dc-ink: 235, 228, 216;
+  --dc-ink-muted: 166, 157, 146;
+  --dc-ink-faint: 118, 110, 101;
+
+  --dc-juhong: 236, 90, 76;
+  --dc-seokganju: 208, 138, 114;
+  --dc-hwang: 224, 180, 80;
+  --dc-noerok: 116, 179, 146;
+  --dc-cheongrok: 110, 193, 189;
+  --dc-samcheong: 122, 166, 214;
+  --dc-jaju: 196, 138, 184;
+  --dc-yeonji: 229, 127, 164;
+}
+
+/* -------------------------------------------------------------
+   2. MAPPING
+   ------------------------------------------------------------- */
+.theme-light,
+.theme-dark {
+  --dc-accent: var(--dc-juhong);
+
+  --background-primary: rgb(var(--dc-paper));
+  --background-primary-alt: rgb(var(--dc-paper-2));
+  --background-secondary: rgb(var(--dc-paper-2));
+  --background-secondary-alt: rgb(var(--dc-paper-3));
+  --background-modifier-border: rgb(var(--dc-paper-3));
+  --background-modifier-border-hover: rgb(var(--dc-ink-faint));
+  --background-modifier-hover: rgba(var(--dc-ink), 0.06);
+  --background-modifier-active-hover: rgba(var(--dc-accent), 0.12);
+
+  --text-normal: rgb(var(--dc-ink));
+  --text-muted: rgb(var(--dc-ink-muted));
+  --text-faint: rgb(var(--dc-ink-faint));
+
+  --color-red: rgb(var(--dc-juhong));
+  --color-red-rgb: var(--dc-juhong);
+  --color-orange: rgb(var(--dc-seokganju));
+  --color-orange-rgb: var(--dc-seokganju);
+  --color-yellow: rgb(var(--dc-hwang));
+  --color-yellow-rgb: var(--dc-hwang);
+  --color-green: rgb(var(--dc-noerok));
+  --color-green-rgb: var(--dc-noerok);
+  --color-cyan: rgb(var(--dc-cheongrok));
+  --color-cyan-rgb: var(--dc-cheongrok);
+  --color-blue: rgb(var(--dc-samcheong));
+  --color-blue-rgb: var(--dc-samcheong);
+  --color-purple: rgb(var(--dc-jaju));
+  --color-purple-rgb: var(--dc-jaju);
+  --color-pink: rgb(var(--dc-yeonji));
+  --color-pink-rgb: var(--dc-yeonji);
+}
+
+/* Accent: overridden unless the user picked "Follow Obsidian". */
+body:not(.dc-accent-app) {
+  --interactive-accent: rgb(var(--dc-accent));
+  --interactive-accent-hover: rgba(var(--dc-accent), 0.85);
+  --text-accent: rgb(var(--dc-accent));
+  --text-accent-hover: rgba(var(--dc-accent), 0.8);
+  --text-selection: rgba(var(--dc-accent), 0.18);
+  --color-accent: rgb(var(--dc-accent));
+  --color-accent-1: rgba(var(--dc-accent), 0.85);
+  --color-accent-2: rgba(var(--dc-accent), 0.7);
+}
+
+/* -------------------------------------------------------------
+   3. OPTIONS
+   ------------------------------------------------------------- */
+body.dc-accent-noerok {
+  --dc-accent: var(--dc-noerok);
+}
+
+body.dc-accent-samcheong {
+  --dc-accent: var(--dc-samcheong);
+}
+
+/* -------------------------------------------------------------
+   4. FEATURES
+   ------------------------------------------------------------- */
+
+/* 4a. Headings: five-pigment order (obangsaek) */
+body:not(.dc-plain-headings) {
+  --h1-color: rgb(var(--dc-juhong));
+  --h2-color: rgb(var(--dc-samcheong));
+  --h3-color: rgb(var(--dc-noerok));
+  --h4-color: rgb(var(--dc-hwang));
+  --h5-color: rgb(var(--dc-seokganju));
+  --h6-color: rgb(var(--dc-ink-muted));
+}
+
+/* 4b. Dancheong band under the inline title */
+body:not(.dc-no-band) .inline-title::after {
+  content: "";
+  display: block;
+  height: 4px;
+  margin-top: var(--size-4-2);
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--dc-juhong)) 0 20%,
+    rgb(var(--dc-hwang)) 20% 40%,
+    rgb(var(--dc-noerok)) 40% 60%,
+    rgb(var(--dc-samcheong)) 60% 80%,
+    rgb(var(--dc-seokganju)) 80% 100%
+  );
+}
+
+/* 4c. Bases */
+body:not(.dc-bases-plain) .bases-embed {
+  border: 1px solid rgb(var(--dc-paper-3));
+  border-radius: var(--radius-m);
+}
+
+body:not(.dc-bases-plain) .bases-thead {
+  border-bottom: 2px solid rgba(var(--dc-accent), 0.6);
+}
+
+body:not(.dc-bases-plain) .bases-table-header-label {
+  color: rgb(var(--dc-ink-muted));
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.02em;
+}
+
+body.dc-bases-zebra:not(.dc-bases-plain) .bases-tbody .bases-tr:nth-child(even) {
+  background-color: rgba(var(--dc-ink), 0.03);
+}
+
+body:not(.dc-bases-plain) .bases-group-heading,
+body:not(.dc-bases-plain) .multi-group-table-heading {
+  border-left: 3px solid rgb(var(--dc-accent));
+  padding-left: var(--size-4-2);
+  background-color: rgb(var(--dc-paper-2));
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+
+body:not(.dc-bases-plain) .bases-cards-item {
+  border: 1px solid rgb(var(--dc-paper-3));
+  border-radius: var(--radius-m);
+  background-color: rgb(var(--dc-paper-2));
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+body:not(.dc-bases-plain) .bases-cards-item:hover {
+  border-color: rgba(var(--dc-accent), 0.7);
+  transform: translateY(-1px);
+}
+
+body:not(.dc-bases-plain) .bases-cards-label {
+  color: rgb(var(--dc-ink-faint));
+}

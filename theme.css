@@ -44,6 +44,16 @@ settings:
     description: Remove the five-color stripe under the note title.
     type: class-toggle
     default: false
+  - id: dc-no-rainbow
+    title: Plain folders
+    description: Turn off pigment colors for top-level folders in the file explorer.
+    type: class-toggle
+    default: false
+  - id: dc-plain-callouts
+    title: Obsidian default callouts
+    description: Keep Obsidian's callout colors and shape instead of Dancheong's.
+    type: class-toggle
+    default: false
   - id: dc-heading-bases
     title: Bases
     type: heading
@@ -237,4 +247,53 @@ body:not(.dc-bases-plain) .bases-cards-item:hover {
 
 body:not(.dc-bases-plain) .bases-cards-label {
   color: rgb(var(--dc-ink-faint));
+}
+
+/* 4d. Rainbow folders: a top-level folder takes its pigment from the
+   first digit of its name ("10 Inbox" -> 1), and everything inside
+   inherits it. Order-based coloring is not used: the file explorer
+   unmounts off-screen rows, so sibling position shifts on scroll.
+   Folders without a leading digit use the accent. */
+.nav-files-container > div > .nav-folder { --dc-folder: var(--dc-accent); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="0"]) { --dc-folder: var(--dc-ink-muted); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="1"]) { --dc-folder: var(--dc-juhong); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="2"]) { --dc-folder: var(--dc-hwang); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="3"]) { --dc-folder: var(--dc-noerok); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="4"]) { --dc-folder: var(--dc-samcheong); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="5"]) { --dc-folder: var(--dc-jaju); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="6"]) { --dc-folder: var(--dc-seokganju); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="7"]) { --dc-folder: var(--dc-cheongrok); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="8"]) { --dc-folder: var(--dc-yeonji); }
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path^="9"]) { --dc-folder: var(--dc-ink-muted); }
+
+body:not(.dc-no-rainbow) .nav-files-container > div > .nav-folder {
+  --nav-indentation-guide-color: rgba(var(--dc-folder), 0.45);
+}
+
+body:not(.dc-no-rainbow) .nav-files-container > div > .nav-folder .nav-folder-title {
+  color: rgb(var(--dc-folder));
+}
+
+/* 4e. Callouts: pigment per built-in type, set here rather than read
+   from --callout-color, whose format differs across Obsidian versions.
+   Custom callout types fall back to the accent. */
+.callout { --dc-callout: var(--dc-accent); }
+.callout:is([data-callout="note"], [data-callout="info"], [data-callout="todo"]) { --dc-callout: var(--dc-samcheong); }
+.callout:is([data-callout="abstract"], [data-callout="summary"], [data-callout="tldr"], [data-callout="example"]) { --dc-callout: var(--dc-jaju); }
+.callout:is([data-callout="tip"], [data-callout="hint"], [data-callout="important"]) { --dc-callout: var(--dc-cheongrok); }
+.callout:is([data-callout="success"], [data-callout="check"], [data-callout="done"]) { --dc-callout: var(--dc-noerok); }
+.callout:is([data-callout="question"], [data-callout="help"], [data-callout="faq"], [data-callout="warning"], [data-callout="caution"], [data-callout="attention"]) { --dc-callout: var(--dc-hwang); }
+.callout:is([data-callout="failure"], [data-callout="fail"], [data-callout="missing"], [data-callout="danger"], [data-callout="error"], [data-callout="bug"]) { --dc-callout: var(--dc-juhong); }
+.callout:is([data-callout="quote"], [data-callout="cite"]) { --dc-callout: var(--dc-ink-muted); }
+
+body:not(.dc-plain-callouts) .callout {
+  background-color: rgba(var(--dc-callout), 0.07);
+  border: none;
+  border-left: 3px solid rgb(var(--dc-callout));
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+}
+
+body:not(.dc-plain-callouts) .callout-title,
+body:not(.dc-plain-callouts) .callout-icon {
+  color: rgb(var(--dc-callout));
 }

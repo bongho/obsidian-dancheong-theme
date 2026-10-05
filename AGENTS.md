@@ -12,6 +12,8 @@ asking one to customize the theme. Everything lives in one file, `theme.css`.
 | Accent pigment choices | `body.dc-accent-*` rules and the `dc-accent` option | 3. OPTIONS, `@settings` |
 | Heading colors, title band | `4a`, `4b` | 4. FEATURES |
 | Bases tables, groups, cards | `4c` | 4. FEATURES |
+| Folder colors (by first digit of the folder name) | `4d` | 4. FEATURES |
+| Callout colors per type | `4e` | 4. FEATURES |
 
 Rules that keep the theme coherent:
 

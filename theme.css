@@ -7,7 +7,7 @@
      1. TOKENS    — the only place colors are defined
      2. MAPPING   — tokens -> Obsidian variables
      3. OPTIONS   — Style Settings toggles
-     4. FEATURES  — headings, band, Bases, Multi-Group
+     4. FEATURES  — headings, band, Bases, Multi-Group, typography, blocks
    ============================================================= */
 
 /* @settings
@@ -34,9 +34,9 @@ settings:
         value: dc-accent-samcheong
       - label: Follow Obsidian accent setting
         value: dc-accent-app
-  - id: dc-plain-headings
-    title: Plain headings
-    description: Turn off the five-pigment heading colors.
+  - id: dc-color-headings
+    title: Five-pigment headings
+    description: Color headings with the five pigments (off by default since 0.2.0, headings use ink).
     type: class-toggle
     default: false
   - id: dc-no-band
@@ -52,6 +52,26 @@ settings:
   - id: dc-plain-callouts
     title: Obsidian default callouts
     description: Keep Obsidian's callout colors and shape instead of Dancheong's.
+    type: class-toggle
+    default: false
+  - id: dc-heading-type
+    title: Typography and blocks
+    type: heading
+    level: 1
+    collapsed: false
+  - id: dc-mono-body
+    title: Monospace body text
+    description: Keep the note body in the monospace font instead of the proportional one.
+    type: class-toggle
+    default: false
+  - id: dc-no-blocks
+    title: No block boxes
+    description: Turn off the rounded boxes around quotes, nested lists and task lists.
+    type: class-toggle
+    default: false
+  - id: dc-no-done-fade
+    title: Keep done tasks bright
+    description: Do not fade and strike through checked tasks and their links.
     type: class-toggle
     default: false
   - id: dc-heading-bases
@@ -78,9 +98,10 @@ settings:
    (WCAG AA 4.5:1 against --dc-paper and --dc-paper-2).
    ------------------------------------------------------------- */
 .theme-light {
-  --dc-paper: 247, 242, 232;      /* hanji paper, main background */
-  --dc-paper-2: 239, 232, 218;    /* sidebars, code, cards */
-  --dc-paper-3: 226, 216, 198;    /* borders, hover */
+  /* Google 톤 바탕 (2026-11-04). 이전 한지 베이지: 247,242,232 / 239,232,218 / 226,216,198 */
+  --dc-paper: 250, 250, 250;      /* main background, #FAFAFA (순백보다 한 단계 낮춤) */
+  --dc-paper-2: 241, 243, 244;    /* sidebars, code, cards, #F1F3F4 */
+  --dc-paper-3: 218, 220, 224;    /* borders, hover, #DADCE0 */
   --dc-ink: 43, 39, 36;           /* meok ink, body text */
   --dc-ink-muted: 107, 98, 90;
   --dc-ink-faint: 150, 140, 128;  /* placeholders only, not body text */
@@ -178,8 +199,8 @@ body.dc-accent-samcheong {
    4. FEATURES
    ------------------------------------------------------------- */
 
-/* 4a. Headings: five-pigment order (obangsaek) */
-body:not(.dc-plain-headings) {
+/* 4a. Headings: five-pigment order (obangsaek), opt-in since 0.2.0 */
+body.dc-color-headings {
   --h1-color: rgb(var(--dc-juhong));
   --h2-color: rgb(var(--dc-samcheong));
   --h3-color: rgb(var(--dc-noerok));
@@ -296,4 +317,315 @@ body:not(.dc-plain-callouts) .callout {
 body:not(.dc-plain-callouts) .callout-title,
 body:not(.dc-plain-callouts) .callout-icon {
   color: rgb(var(--dc-callout));
+}
+
+/* 4f. Typography (0.2.0): proportional body, monospace only for side text,
+   headings in ink at near-body size so weight and gray carry the hierarchy. */
+body:not(.dc-mono-body) :is(.markdown-rendered, .markdown-source-view.mod-cm6) {
+  --font-text: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+body {
+  --line-height-normal: 1.7;
+  --h1-size: 1.45em;
+  --h2-size: 1.2em;
+  --h3-size: 1.05em;
+  --h4-size: 1em;
+  --h5-size: 0.95em;
+  --h6-size: 0.9em;
+  --h1-weight: 700;
+  --h2-weight: 650;
+  --h3-weight: 650;
+  --h4-weight: 600;
+  --heading-spacing: 1.6em;
+}
+body:not(.dc-color-headings) {
+  --h1-color: rgb(var(--dc-ink));
+  --h2-color: rgb(var(--dc-ink));
+  --h3-color: rgb(var(--dc-ink));
+  --h4-color: rgb(var(--dc-ink));
+  --h5-color: rgb(var(--dc-ink-muted));
+  --h6-color: rgb(var(--dc-ink-muted));
+}
+/* side text: tags, property keys, footnotes in small monospace gray */
+:is(.markdown-rendered, .markdown-source-view.mod-cm6) :is(.tag, .cm-hashtag),
+.metadata-property-key {
+  font-family: var(--font-monospace);
+  font-size: 0.85em;
+  color: rgb(var(--dc-ink-muted));
+}
+
+/* 4g. Blocks (0.2.0): rounded boxes for quotes, nested lists and task lists.
+   Colors come from the mapping above; nothing new is defined here. */
+body {
+  --bl-box: var(--background-secondary);              /* 상자 바탕: 테마의 보조 바탕 */
+  --bl-line: var(--background-modifier-border);       /* 상자 테두리: 테마의 선 */
+  --bl-radius: 10px;
+  --bl-pad-y: 12px;
+  --bl-pad-x: 20px;
+  --bl-quote-pad: 10px;                               /* 편집 화면 인용 상자의 왼쪽 여백 */
+  --bl-reach: 16px;                                   /* 편집 화면: 상자를 글자 왼쪽으로 내미는 폭 */
+}
+
+/* ══ 읽기 화면 ══════════════════════════════════ */
+
+/* 인용: 굵은 왼쪽 막대 대신 둥근 상자 */
+body:not(.dc-no-blocks) .markdown-rendered blockquote {
+  background-color: var(--bl-box);
+  border: 1px solid var(--bl-line);
+  border-radius: var(--bl-radius);
+  padding: var(--bl-pad-y) var(--bl-pad-x);
+  margin: 10px 0 14px;
+}
+
+/* 하위 목록(2단계부터)을 상자로. 3단계부터는 상자 안 상자 없이 들여쓰기만 */
+body:not(.dc-no-blocks) .markdown-rendered li > ul,
+body:not(.dc-no-blocks) .markdown-rendered li > ol {
+  background-color: var(--bl-box);
+  border: 1px solid var(--bl-line);
+  border-radius: var(--bl-radius);
+  padding: 8px var(--bl-pad-x) 8px 38px;
+  margin: 6px 0 8px;
+}
+body:not(.dc-no-blocks) .markdown-rendered li > ul li > ul,
+body:not(.dc-no-blocks) .markdown-rendered li > ol li > ol,
+body:not(.dc-no-blocks) .markdown-rendered li > ul li > ol,
+body:not(.dc-no-blocks) .markdown-rendered li > ol li > ul {
+  background: none;
+  border: none;
+  padding: 0 0 0 20px;
+  margin: 2px 0;
+}
+
+/* 할 일 목록: 상자 하나에 묶고 항목 사이에 가는 선 */
+body:not(.dc-no-blocks) .markdown-rendered ul.contains-task-list:not(li ul) {
+  background-color: var(--bl-box);
+  border: 1px solid var(--bl-line);
+  border-radius: var(--bl-radius);
+  padding: 2px var(--bl-pad-x) 2px calc(var(--bl-pad-x) + 4px);
+  margin: 8px 0 14px;
+}
+body:not(.dc-no-blocks) .markdown-rendered ul.contains-task-list:not(li ul) > li.task-list-item {
+  padding: 7px 0;
+  margin: 0;
+}
+body:not(.dc-no-blocks) .markdown-rendered ul.contains-task-list:not(li ul) > li.task-list-item + li.task-list-item {
+  border-top: 1px solid var(--bl-line);
+}
+
+/* 코드, 콜아웃, 표: 같은 둥근 상자 */
+body:not(.dc-no-blocks) .markdown-rendered pre,
+body:not(.dc-no-blocks) .markdown-rendered .callout {
+  border: 1px solid var(--bl-line);
+  border-radius: var(--bl-radius);
+}
+body:not(.dc-no-blocks) .markdown-rendered table {
+  border: 1px solid var(--bl-line);
+  border-radius: var(--bl-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+/* 소제목 오른쪽으로 가는 선(H1~H3) */
+body:not(.dc-no-blocks) .markdown-rendered h1,
+body:not(.dc-no-blocks) .markdown-rendered h2,
+body:not(.dc-no-blocks) .markdown-rendered h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+body:not(.dc-no-blocks) .markdown-rendered h1::after,
+body:not(.dc-no-blocks) .markdown-rendered h2::after,
+body:not(.dc-no-blocks) .markdown-rendered h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--bl-line);
+}
+
+/* ══ 편집 화면(라이브 미리보기) ═══════════════════
+   줄마다 따로 그려지므로, 묶음의 첫 줄과 마지막 줄을 :has()로 찾아 위아래 선과 둥근 모서리를 준다. */
+
+/* 인용 줄 */
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+  background-color: var(--bl-box);
+  box-shadow: inset 1px 0 0 var(--bl-line), inset -1px 0 0 var(--bl-line);
+  padding-left: var(--bl-quote-pad) !important;
+  padding-inline-start: var(--bl-quote-pad) !important;
+  padding-right: var(--bl-pad-x) !important;
+  text-indent: 0 !important;  /* Obsidian이 숨긴 > 자리만큼 첫 줄을 왼쪽으로 당기는 것을 없앤다 */
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-quote) + .cm-line.HyperMD-quote,
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:first-child {
+  border-top-left-radius: var(--bl-radius);
+  border-top-right-radius: var(--bl-radius);
+  box-shadow: inset 1px 0 0 var(--bl-line), inset -1px 0 0 var(--bl-line), inset 0 1px 0 var(--bl-line);
+  padding-top: 6px;
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:has(+ .cm-line:not(.HyperMD-quote)),
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line.HyperMD-quote:last-child {
+  border-bottom-left-radius: var(--bl-radius);
+  border-bottom-right-radius: var(--bl-radius);
+  box-shadow: inset 1px 0 0 var(--bl-line), inset -1px 0 0 var(--bl-line), inset 0 -1px 0 var(--bl-line);
+  padding-bottom: 6px;
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-quote) + .cm-line.HyperMD-quote:has(+ .cm-line:not(.HyperMD-quote)) {
+  /* 한 줄짜리 인용: 네 변 모두 */
+  border-radius: var(--bl-radius);
+  box-shadow: inset 0 0 0 1px var(--bl-line);
+}
+/* 테마가 인용 줄에 긋는 왼쪽 막대를 상자 테두리로 대신한다 */
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .HyperMD-quote::before,
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-blockquote-border {
+  border-left: none !important;
+}
+
+/* 하위 목록 줄(2~4단계) */
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4) {
+  background-color: var(--bl-box);
+  box-shadow: inset -1px 0 0 var(--bl-line);
+  border-radius: 0;
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4)
+  + .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4) {
+  border-top-right-radius: var(--bl-radius);
+  box-shadow: inset -1px 0 0 var(--bl-line), inset 0 1px 0 var(--bl-line);
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4):has(+ .cm-line:not(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4)) {
+  border-bottom-right-radius: var(--bl-radius);
+  box-shadow: inset -1px 0 0 var(--bl-line), inset 0 -1px 0 var(--bl-line);
+}
+
+/* 편집 화면 하위 목록: 글자 들여쓰기는 Obsidian이 줄마다 정하므로 건드리지 않고,
+   상자 바탕과 왼쪽 선을 글자 왼쪽으로 --bl-reach만큼 내밀어 여백을 만든다. */
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4) {
+  position: relative;
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--bl-reach));
+  width: var(--bl-reach);
+  background-color: var(--bl-box);
+  border-left: 1px solid var(--bl-line);
+  pointer-events: none;
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4)
+  + .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4)::before {
+  border-top: 1px solid var(--bl-line);
+  border-top-left-radius: var(--bl-radius);
+}
+body:not(.dc-no-blocks) .markdown-source-view.mod-cm6 .cm-line:is(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4):has(+ .cm-line:not(.HyperMD-list-line-2, .HyperMD-list-line-3, .HyperMD-list-line-4))::before {
+  border-bottom: 1px solid var(--bl-line);
+  border-bottom-left-radius: var(--bl-radius);
+}
+
+/* 4h. Timeline (0.3.0): `> [!tray]` and `> [!stream]` callouts draw their
+   list as items strung on one vertical line (the /morning Today block).
+   tray = task list, the checkbox is the bead. stream = plain list, a dot is
+   the bead. The line is a background gradient, so bullet-threading snippets
+   that use ::before on list items do not collide with it. */
+.callout:is([data-callout="tray"], [data-callout="stream"]) {
+  --dc-callout: var(--dc-ink-muted);
+  --tl-x: 7px;                                        /* 선의 가로 위치 */
+  --tl-first: 1.05em;                                 /* 첫 줄 글자 가운데 높이 */
+}
+.callout[data-callout="tray"] { --callout-icon: lucide-list-checks; }
+.callout[data-callout="stream"] { --callout-icon: lucide-clock; }
+body:not(.dc-plain-callouts) .callout:is([data-callout="tray"], [data-callout="stream"]) {
+  background-color: var(--bl-box);
+  border: 1px solid var(--bl-line);
+  border-radius: var(--bl-radius);
+}
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content ul {
+  list-style: none;
+  background: none;
+  border: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content ul > li {
+  position: relative;
+  margin: 0;
+  padding: 5px 0 5px 28px;
+  border-top: none !important;
+  background: linear-gradient(var(--bl-line), var(--bl-line)) no-repeat;
+  background-size: 2px 100%;
+  background-position: var(--tl-x) 0;
+}
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content ul > li:first-child {
+  background-size: 2px calc(100% - var(--tl-first));
+  background-position: var(--tl-x) var(--tl-first);
+}
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content ul > li:last-child {
+  background-size: 2px var(--tl-first);
+  background-position: var(--tl-x) 0;
+}
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content ul > li:only-child {
+  background: none;
+}
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content .list-bullet,
+.callout:is([data-callout="tray"], [data-callout="stream"]) .callout-content .list-collapse-indicator {
+  display: none;
+}
+/* stream: 점 */
+.callout[data-callout="stream"] .callout-content ul > li::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--tl-x) - 4px);
+  top: calc(var(--tl-first) - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--background-primary);
+  border: 2px solid var(--text-muted);
+  box-sizing: border-box;
+}
+/* tray: 체크박스가 구슬 */
+.callout[data-callout="tray"] .callout-content li > input.task-list-item-checkbox {
+  position: absolute;
+  left: calc(var(--tl-x) + 1px - var(--checkbox-size) / 2);
+  top: calc(var(--tl-first) - var(--checkbox-size) / 2);
+  margin: 0;
+  background-color: var(--background-primary);
+}
+.callout[data-callout="tray"] .callout-content li > input.task-list-item-checkbox:checked {
+  background-color: var(--checkbox-color);
+}
+.callout[data-callout="tray"] .callout-content li.is-checked {
+  color: var(--text-faint);
+}
+
+/* 4i. Done tasks (0.4.0): a checked task fades to muted ink with a
+   strikethrough, and its links lose the accent so a list of finished
+   Akiflow links does not shout. Same look in reading view, live preview
+   and source mode (LifeOS DoneTaskInEditingMode idea). */
+body:not(.dc-no-done-fade) {
+  --checklist-done-decoration: line-through;
+  --checklist-done-color: rgb(var(--dc-ink-muted));
+}
+body:not(.dc-no-done-fade) .markdown-rendered li.task-list-item.is-checked :is(a.internal-link, a.external-link),
+body:not(.dc-no-done-fade) .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="x"] :is(.cm-hmd-internal-link, .cm-link, .cm-url),
+body:not(.dc-no-done-fade) .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="X"] :is(.cm-hmd-internal-link, .cm-link, .cm-url) {
+  color: rgb(var(--dc-ink-muted));
+  text-decoration-color: rgba(var(--dc-ink-muted), 0.6);
+}
+body:not(.dc-no-done-fade) .markdown-source-view.mod-cm6:not(.is-live-preview) .HyperMD-task-line:is([data-task="x"], [data-task="X"]) {
+  color: rgb(var(--dc-ink-muted));
+  text-decoration: line-through;
+  text-decoration-color: rgba(var(--dc-ink-muted), 0.6);
+}
+
+/* 4j. Aino polish (0.4.0): headings sit a little tighter, and the reading
+   column is 760px instead of Obsidian's 700px (from the Aino theme used in
+   the LifeOS example vault). Sizes stay Dancheong's. */
+body {
+  --file-line-width: 760px;
+}
+.markdown-rendered :is(h1, h2, h3, h4, h5, h6),
+.markdown-source-view.mod-cm6 .HyperMD-header,
+.inline-title {
+  letter-spacing: -0.015em;
 }

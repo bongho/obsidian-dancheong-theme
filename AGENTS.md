@@ -14,6 +14,11 @@ asking one to customize the theme. Everything lives in one file, `theme.css`.
 | Bases tables, groups, cards | `4c` | 4. FEATURES |
 | Folder colors (by first digit of the folder name) | `4d` | 4. FEATURES |
 | Callout colors per type | `4e` | 4. FEATURES |
+| Body and heading typography | `4f` | 4. FEATURES |
+| Rounded boxes for quotes, lists, code, tables | `4g` | 4. FEATURES |
+| `[!tray]` / `[!stream]` timeline callouts | `4h` | 4. FEATURES |
+| Done tasks (fade and strikethrough) | `4i` | 4. FEATURES |
+| Heading letter-spacing, reading width | `4j` | 4. FEATURES |
 
 Rules that keep the theme coherent:
 
